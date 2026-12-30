@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   carName: default
   carModelPrefab: {fileID: 149102239872507636, guid: 370bd279b9edcaf4c99845658267a897, type: 3}
+  handling: {fileID: 11400000, guid: 7c542247680661948bef40480b5b084e, type: 2}
   carSpeed: 20
   maxSpeed: 35
   steeringAngle: 5

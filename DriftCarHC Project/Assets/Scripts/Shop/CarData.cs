@@ -5,6 +5,8 @@ public class CarData : ScriptableObject
 {
     public string carName;
     public GameObject carModelPrefab; 
+    [Tooltip("How this car drives. The fields below are only shown in the shop and do not affect driving.")]
+    public VehicleHandling handling;
     public float carSpeed;
     public float maxSpeed;
     public float steeringAngle;

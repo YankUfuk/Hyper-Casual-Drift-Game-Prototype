@@ -24,14 +24,21 @@ public class CarOutlineOcclusion : MonoBehaviour
     static readonly int OutlineThicknessID = Shader.PropertyToID("_OutlineThickness");
     Camera cam;
     Transform carRoot;
-    Renderer[] renderers;
+    // Meshes only: smoke and tire marks stretch far behind the car and would distort the visibility test.
+    MeshRenderer[] renderers;
     bool lastOccluded = false;
+
+    // 15 rays per check: a few checks per second are enough, and the buffers are reused.
+    const float CheckInterval = 0.1f;
+    float nextCheckTime;
+    readonly Plane[] frustumPlanes = new Plane[6];
+    readonly List<Vector3> samplePoints = new List<Vector3>(15);
 
     void Awake()
     {
         cam = Camera.main;
         carRoot = transform.root;
-        renderers = GetComponentsInChildren<Renderer>(true);
+        renderers = GetComponentsInChildren<MeshRenderer>(true);
 
         if (outlineMaterial == null)
             Debug.LogWarning($"{nameof(CarOutlineOcclusion)}: Assign your OutlineShaderGraph material (same one used by the URP feature).");
@@ -41,6 +48,9 @@ public class CarOutlineOcclusion : MonoBehaviour
 
     void LateUpdate()
     {
+        if (Time.time < nextCheckTime) return;
+        nextCheckTime = Time.time + CheckInterval;
+
         if (!cam) { cam = Camera.main; if (!cam) return; }
 
         Bounds b = CalculateBounds();
@@ -87,8 +97,8 @@ public class CarOutlineOcclusion : MonoBehaviour
 
     bool IsInFrustum(Camera c, Bounds b)
     {
-        var planes = GeometryUtility.CalculateFrustumPlanes(c);
-        return GeometryUtility.TestPlanesAABB(planes, b);
+        GeometryUtility.CalculateFrustumPlanes(c, frustumPlanes);
+        return GeometryUtility.TestPlanesAABB(frustumPlanes, b);
     }
 
     bool IsOccluded(Camera c, Bounds b)
@@ -119,7 +129,8 @@ public class CarOutlineOcclusion : MonoBehaviour
 
     List<Vector3> SamplePoints(Bounds b)
     {
-        var pts = new List<Vector3>(15);
+        List<Vector3> pts = samplePoints;
+        pts.Clear();
         Vector3 c = b.center;
         Vector3 e = b.extents;
 

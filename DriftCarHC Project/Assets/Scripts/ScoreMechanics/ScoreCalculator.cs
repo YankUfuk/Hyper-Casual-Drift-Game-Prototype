@@ -18,8 +18,8 @@ public class ScoreCalculator : MonoBehaviour
 
     void Update()
     {
-        // The controller is disabled on game over; a wrecked car sliding sideways must not keep scoring.
-        if (carController.isActiveAndEnabled && carController.IsDrifting())
+        // The engine is off after game over; a wrecked car sliding sideways must not keep scoring.
+        if (carController.EngineOn && carController.IsDrifting)
         {
             if (!isDrifting)
             {
@@ -31,7 +31,8 @@ public class ScoreCalculator : MonoBehaviour
             {
                 // Calculate score based on drift duration and angle
                 float driftDuration = Time.time - driftStartTime;
-                float driftAngle = carController.GetDriftAngle();
+                // The score was balanced on angle x sin(angle); keep that scale until scoring is redesigned in Phase 04.
+                float driftAngle = carController.DriftAngle * Mathf.Sin(carController.DriftAngle * Mathf.Deg2Rad);
                 float score = CalculateScore(driftDuration, driftAngle);
                 totalScore += score * Time.deltaTime * ReferenceFrameRate;
                 UpdateScoreText();

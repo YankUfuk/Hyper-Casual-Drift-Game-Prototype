@@ -51,6 +51,27 @@ public class ProceduralLevelGenerator : MonoBehaviour
         return true;
     }
 
+    /// <summary>The active chunk whose road runs closest to a position, or null when there is none.</summary>
+    public TrackChunk FindClosestChunk(Vector3 worldPosition)
+    {
+        TrackChunk closest = null;
+        float closestDistance = float.MaxValue;
+        foreach (TrackChunk chunk in active)
+        {
+            if (chunk == null || !chunk.isActiveAndEnabled) continue;
+
+            Vector3 local = chunk.transform.InverseTransformPoint(worldPosition);
+            RoadSample sample = chunk.Path.Sample(chunk.transform, chunk.Path.Locate(local, -1f));
+            float distance = (sample.Center - worldPosition).sqrMagnitude;
+            if (distance >= closestDistance) continue;
+
+            closestDistance = distance;
+            closest = chunk;
+        }
+
+        return closest;
+    }
+
     private void SpawnNextAtTail(bool placeBlockOnPrev)
     {
         // Choose next chunk (reuse oldest if at cap)
@@ -58,6 +79,7 @@ public class ProceduralLevelGenerator : MonoBehaviour
         if (active.Count >= maxActiveChunks)
         {
             next = active.Dequeue();               
+            next.Unlink();
             next.DeactivateBackBlocker();          
             if (next.gameObject.activeSelf) next.gameObject.SetActive(false);
             if (next.endTrigger) next.endTrigger.Rearm();
@@ -89,6 +111,7 @@ public class ProceduralLevelGenerator : MonoBehaviour
         TrackChunk prevTail = tail;
 
         active.Enqueue(newTail);
+        newTail.LinkAfter(prevTail);
 
         if (prevTail != null && prevTail.endTrigger != null)
             prevTail.endTrigger.gameObject.SetActive(false);

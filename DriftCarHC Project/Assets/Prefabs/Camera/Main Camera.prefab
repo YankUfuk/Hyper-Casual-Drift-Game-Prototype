@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6003873839419615726}
   - component: {fileID: 8565009172537214739}
   - component: {fileID: 5206588446903015140}
+  - component: {fileID: 4191051013229001402}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -92,3 +93,32 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7687034500367250586}
   m_Enabled: 1
+--- !u!114 &4191051013229001402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7687034500367250586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99e05bfc0cabec24195a97f1ae970a7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChaseCamera
+  car: {fileID: 0}
+  road: {fileID: 0}
+  distance: 30
+  pitch: 58
+  speedPitch: 4
+  lookAhead: {x: 4, y: 7.5}
+  roadInfluence: 0.65
+  roadAnticipation: {x: 12, y: 30}
+  turnTime: 0.34
+  maximumTurnSpeed: 150
+  offsetTime: 0.35
+  fieldOfView: 50
+  speedFieldOfView: 8
+  accelerationLag: 0.1
+  driftTilt: 2.2
+  driftShift: 1.6
+  impactStrength: 0.45

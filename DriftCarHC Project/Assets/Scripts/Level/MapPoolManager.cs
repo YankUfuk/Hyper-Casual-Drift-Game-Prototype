@@ -6,6 +6,8 @@ public class MapPoolManager : MonoBehaviour
     [Tooltip("Chunk prefab assets. Do not use scene objects: Dreamteck's BoxColliderGenerator leaks extra road " +
              "colliders into them every time the scene is serialized, and every clone inherits those.")]
     [SerializeField] private TrackChunk[] chunkPrefabs;
+    [Tooltip("Optional prefab for the very first chunk, so every run opens on an easy stretch.")]
+    [SerializeField] private TrackChunk openingChunk;
     [Tooltip("The generator never uses more than its Max Active Chunks, so anything above that only costs memory and load time.")]
     [SerializeField] private int poolSize = 10;
 
@@ -16,7 +18,8 @@ public class MapPoolManager : MonoBehaviour
         // Prewarm pool with random chunks
         for (int i = 0; i < poolSize; i++)
         {
-            var prefab = chunkPrefabs[Random.Range(0, chunkPrefabs.Length)];
+            bool isOpening = i == 0 && openingChunk != null;
+            var prefab = isOpening ? openingChunk : chunkPrefabs[Random.Range(0, chunkPrefabs.Length)];
             var inst = Instantiate(prefab, Vector3.zero, Quaternion.identity, transform);
             inst.gameObject.SetActive(false);
             pooled.Add(inst);

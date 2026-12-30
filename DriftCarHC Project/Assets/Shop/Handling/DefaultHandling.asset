@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c930a1addfd16c34db6329091d8d7624, type: 3}
+  m_Name: DefaultHandling
+  m_EditorClassIdentifier: Assembly-CSharp::VehicleHandling
+  maxSpeed: 22
+  acceleration: 13
+  brakeDeceleration: 24
+  minimumBrakingSpeed: 7
+  coastDeceleration: 7
+  steerInTime: 0.1
+  steerOutTime: 0.07
+  turnRateLowSpeed: 130
+  turnRateHighSpeed: 72
+  gripResponse: 0.055
+  gripSlipAngle: 5
+  minimumDriftSpeed: 9
+  initiationSteer: 0.6
+  initiationTime: 0.13
+  minimumDriftAngle: 14
+  maximumDriftAngle: 40
+  driftTurnRate: 74
+  steerShareInDrift: 0.62
+  driftSpeedLoss: 0.18
+  driftInResponse: 8.5
+  recoveryResponse: 7
+  counterSteerResponse: 11
+  driftStability: 0.85
+  driftEndAngle: 7
+  straightenAssist: 30
+  cornerAssist: 0.32
+  edgeAssist: 60
+  crashImpactSpeed: 12
+  bounce: 0.22
+  crashControlLoss: 0.45
+  gravity: 26
+  offRoadSpeed: 0.55
+  frontWheelAngle: 28
+  counterSteerVisual: 1
+  maximumRoll: 7
+  maximumPitch: 3.5
+  driftYawExaggeration: 0.12
+  bodySpring: 9
+  bodyDamping: 0.42
+  cameraDistanceOffset: 0
+  cameraFovOffset: 0

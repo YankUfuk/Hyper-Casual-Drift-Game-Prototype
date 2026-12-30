@@ -19,7 +19,7 @@ public class DriftSoundController : MonoBehaviour
         if (carController == null || driftAudioSource == null)
             return;
 
-        bool drifting = carController.IsDrifting();
+        bool drifting = carController.IsDrifting;
 
         if (drifting)
         {
@@ -28,7 +28,7 @@ public class DriftSoundController : MonoBehaviour
             if (driftTimer >= driftPlayDelay)
             {
                 // Farklı pitch ile aynı sesi tekrar çal
-                float driftAngle = Mathf.Abs(carController.GetDriftAngle());
+                float driftAngle = Mathf.Abs(carController.DriftAngle);
                 float pitch = Mathf.Lerp(minPitch, maxPitch, driftAngle / maxDriftAngle);
                 driftAudioSource.pitch = pitch;
 

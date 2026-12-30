@@ -1,6 +1,6 @@
 # Cone Drift: System Status
 
-Last updated: 2026-12-30 (Phase 01)
+Last updated: 2026-12-30 (Phase 02)
 
 **Status:** Functional · Partially Functional · Broken · Missing · Deprecated · Unverified
 
@@ -11,8 +11,11 @@ Last updated: 2026-12-30 (Phase 01)
 | System | Status | Evidence |
 |---|---|---|
 | Car controller | Functional | Play |
-| Touch input | Functional | Play (simulated presses) |
-| Drift detection | Functional | Play |
+| Driving input (touch, mouse, keyboard) | Functional | Play (simulated touches); keyboard and mouse Inspected |
+| Drift mechanics | Functional | Play |
+| Vehicle configuration | Functional | Play |
+| Road guidance and curb | Functional | Play |
+| Car body and wheel animation | Functional | Play |
 | Camera | Functional | Play |
 | Collision, lives, game over | Functional | Play |
 | Road generation | Partially Functional | Play |
@@ -30,7 +33,7 @@ Last updated: 2026-12-30 (Phase 01)
 | Save system | Missing | Inspected |
 | Economy, missions, achievements | Missing | Inspected |
 | Audio | Functional | Play (state checked, not listened to) |
-| Drift VFX (smoke, trails) | Functional | Play |
+| Drift VFX (smoke, tire marks, impact dust) | Functional | Play |
 | Car occlusion outline | Broken on Android | Inspected |
 | Drift road painting | Deprecated | Inspected |
 | Birds, wrong-way warning | Unverified | Inspected |
@@ -38,41 +41,42 @@ Last updated: 2026-12-30 (Phase 01)
 
 ## Driving
 
-### Car controller
-- **Implementation:** Rigidbody driven by forces: constant drive force, quadratic drag, steering as angular acceleration, brake with slow reverse. The car rests on four `WheelCollider`s, which supply suspension and sideways grip; the controller itself never references them.
-- **Files:** `Scripts/Car/CarController.cs`, `CarGravity.cs`, `Prefabs/Car/Car.prefab`
-- **Known problems:**
-  - Steering sign is inverted twice: the controller negates the value and the right-hand button is configured as `Left`. It works, but both must be fixed together.
-  - Grip comes from default `WheelCollider` friction that nobody tunes in code. **Do not remove the wheel colliders** without replacing suspension and grip.
-  - Gravity is applied twice: Rigidbody gravity is on, and `CarGravity` adds its own.
-  - No speed cap. The tuning implies a terminal speed near 67 m/s on a long straight.
-  - Steering strength does not depend on speed.
-  - `screenUse` and `activeVisualSteeringAngleEffect` are unused.
-  - Rigidbody interpolation is off, so motion updates at 50 Hz while rendering at 60 fps.
-- **Depends on:** `TouchInput`, the `Road` layer (6)
-- **Next:** Phase 02.
+Details and tuning notes: `PHASE_02_REPORT.md`.
 
-### Touch input
-- **Implementation:** Two half-screen steering buttons and a brake button publish static state. The latest press wins and falls back to the other thumb on release. State clears on scene change.
-- **Files:** `Scripts/Car/TouchInput.cs`
-- **Known problems:** Digital only (-1/0/1). No keyboard input for editor testing.
-- **Next:** Analog or eased steering, plus editor keys, in Phase 02.
+### Car controller and drift
+- **Implementation:** Speed, travel direction and slip angle. Steering requests a slip angle, the path follows the slip reached. Runs in `FixedUpdate`. Four wheel rays hold the body above the road; there are no `WheelCollider`s. Gravity is applied once, by the controller.
+- **Files:** `Scripts/Car/CarController.cs`, `VehicleCollision.cs`, `Prefabs/Car/Car.prefab`
+- **Rules:** Positive is right for steering, slip and turn rate. The car's own collider must stay on layer 2 (Ignore Raycast), or the wheel rays hit it.
+- **Known problems:** Not yet judged by a player on a phone.
+- **Depends on:** `DriveInput`, `VehicleHandling`, `RoadGuide`, the `Road` layer (6)
 
-### Drift detection
-- **Implementation:** `angle x sin(angle)` between velocity and heading, compared with a threshold of 3. That equals roughly **13 degrees**, not 3.
-- **Known problems:** The unit is misleading when tuning. Duplicated logic existed in the deprecated painter.
-- **Next:** Return real degrees and add entry/exit hysteresis in Phase 02.
+### Vehicle configuration
+- **Files:** `Scripts/Car/VehicleHandling.cs`, `Shop/Handling/DefaultHandling.asset`
+- One tuned vehicle. `CarData.handling` exists, but nothing passes the chosen car into gameplay yet (Phase 07).
+
+### Driving input
+- **Implementation:** One component for touch, mouse and keyboard. Default is one-thumb drag, with pull-down to brake; a hold-sides mode is available.
+- **Files:** `Scripts/Car/DriveInput.cs`, `Scripts/UI/DrivingHud.cs`
+- **Known problems:** No player-facing sensitivity or mode setting (Phase 10).
+
+### Road guidance and curb
+- **Implementation:** `RoadPath` samples each chunk's spline once; `RoadGuide` follows the car across linked chunks. The curb is calculated from the center line at `TrackChunk.drivableHalfWidth`, because the road colliders have no edges.
+- **Files:** `Scripts/Level/RoadPath.cs`, `Scripts/Car/RoadGuide.cs`
+- **Known problems:** The visible sidewalk reaches ±11 m but its collider ends at ±7.8 m. The curb keeps the car away from that gap.
 
 ### Camera
-- **Implementation:** `CarCamera` follows a point ahead of the car, then applies a constant pull-back in camera space. The pull-back reproduces the look that previously came from two controllers fighting.
-- **Files:** `Scripts/Camera/CarCamera.cs`; menu camera: `CameraMovement.cs`
-- **Known problems:** Runs in `FixedUpdate`, which can judder at 60 fps. Pitch changes with speed as a side effect of the math.
-- **Next:** Purpose-built camera in Phase 02, effects in Phase 05.
+- **Implementation:** `ChaseCamera` on the Main Camera, in `LateUpdate`. Follows travel direction and the road ahead.
+- **Files:** `Scripts/Camera/ChaseCamera.cs`, `Scripts/Level/OverheadStructure.cs`; menu camera: `CameraMovement.cs`
+- **Next:** Extra effects in Phase 05.
+
+### Car animation and effects
+- **Files:** `Scripts/Car/CarVisuals.cs`, `DriftEffects.cs`, `DampedSpring.cs`, `Materials/Driving`
+- Smoke, tire marks and impact dust are functional, deliberately simple versions. Phase 05 owns the final look.
 
 ### Collision, lives and game over
-- **Implementation:** Hitting a collider tagged `Crashable` costs a life (the gameplay scene uses 1). Two seconds without road contact also ends the run. Death disables the controller and lets the car coast to a stop.
+- **Implementation:** `CarController` reports every impact with its strength. `CarHealth` takes a life only for crash-strength hits on the curb or a `Crashable` object (the gameplay scene uses 1 life). Two seconds without road contact also ends the run. Death switches the engine off and the car coasts to a stop.
 - **Files:** `Scripts/Car/CarHealth.cs`
-- **Known problems:** The game-over panel has a "SCORE:" label but no value. Some sidewalk pieces are untagged, so crashes are inconsistent. There are gaps where the car can leave the road.
+- **Known problems:** The game-over panel has a "SCORE:" label but no value.
 - **Next:** Phase 04.
 
 ## World
@@ -82,10 +86,9 @@ Last updated: 2026-12-30 (Phase 01)
 - **Files:** `Scripts/Level/ProceduralLevelGenerator.cs`, `LevelTrigger.cs`, `TrackChunk.cs`
 - **Known problems:**
   - Only 2 chunk types are connected. Three more exist but have no sockets or `TrackChunk`.
-  - Order is random only when the pool is created; the same 10 chunks then repeat in a fixed cycle.
+  - Order is random only when the pool is created; the same 10 chunks then repeat in a fixed cycle. Every run opens on "First Part" (`MapPoolManager.openingChunk`).
   - The world always extends along +X with no floating origin, so precision will degrade on very long runs.
   - New road appears about 100 m ahead and can be seen popping in.
-  - Only the "First Part" chunk has a back blocker, so the player can sometimes drive backwards.
   - The terrain sits about 3.6 m below the road.
 - **Next:** Phase 03.
 
@@ -124,11 +127,11 @@ Last updated: 2026-12-30 (Phase 01)
 - **Does not work:** Music/SFX/Other toggles only swap icons. The coin amount is static. The coin shop has no function.
 
 ### HUD
-- Works in portrait: each steering button covers half the screen. No safe-area handling for notches, although the app renders outside the safe area.
+- Works in portrait: score, lives, steering hint and brake warning. Its graphics do not block touches. No safe-area handling for notches, although the app renders outside the safe area.
 
 ### Garage and vehicles
 - `CarShopManager` previews three cars in the menu. `Shop`, `CarShopUI`, `CarManager` and `CarData` form a second, unconnected shop.
-- The chosen car never reaches gameplay. Nothing is bought or saved. `CarData` handling values are not read by `CarController`.
+- The chosen car never reaches gameplay. Nothing is bought or saved. `CarData.handling` is ready but not passed to `CarController`; the older handling numbers in `CarData` are unused.
 - **Next:** Merge into one system in Phase 07.
 
 ### Save system
@@ -141,7 +144,7 @@ Last updated: 2026-12-30 (Phase 01)
 - **Known problems:** No mixer, no volume control, no crash or UI sounds. Balance has not been judged by ear.
 
 ### Car occlusion outline
-- `CarOutlineOcclusion` should outline the car behind trees and buildings. Its render feature exists only in the **Ultra** quality level. Android uses **Medium**, so phones run the raycasts every frame but show nothing.
+- `CarOutlineOcclusion` should outline the car behind trees and buildings. Its render feature exists only in the **Ultra** quality level. Android uses **Medium**, so phones run 15 raycasts ten times per second but show nothing.
 - **Next:** Decide in Phase 05 whether to enable it on mobile or replace it with fading.
 
 ### Drift road painting (deprecated)

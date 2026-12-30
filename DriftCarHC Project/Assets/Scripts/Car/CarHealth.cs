@@ -19,9 +19,6 @@ public class CarHealth : MonoBehaviour
              "that leaves it cannot drive back. 0 disables the check.")]
     public float offRoadGameOverDelay = 2f;
 
-    [Tooltip("Rigidbody damping applied once the run is over.")]
-    public float wreckDamping = 2f;
-
     public GameObject gameOverScreen;
     public TextMeshProUGUI livesText;
 
@@ -33,6 +30,16 @@ public class CarHealth : MonoBehaviour
     private void Awake()
     {
         carController = GetComponent<CarController>();
+    }
+
+    private void OnEnable()
+    {
+        if (carController != null) carController.Collided += OnCollided;
+    }
+
+    private void OnDisable()
+    {
+        if (carController != null) carController.Collided -= OnCollided;
     }
 
     private void Start()
@@ -49,16 +56,17 @@ public class CarHealth : MonoBehaviour
     {
         if (IsDead || offRoadGameOverDelay <= 0f || carController == null) return;
 
-        offRoadTime = carController.WheelsGrounded() ? 0f : offRoadTime + Time.fixedDeltaTime;
+        offRoadTime = carController.IsGrounded && carController.IsOnRoad ? 0f : offRoadTime + Time.fixedDeltaTime;
         if (offRoadTime >= offRoadGameOverDelay) Die();
     }
 
-    private void OnCollisionEnter(Collision collision)
+    // Scrapes only cost speed. A hard hit against the curb or a Crashable obstacle costs a life.
+    private void OnCollided(VehicleCollision collision)
     {
-        if (collision.collider.CompareTag("Crashable") && !isInvincible)
-        {
-            LoseLife();
-        }
+        if (!collision.IsCrash || isInvincible) return;
+        if (!collision.IsRoadEdge && !collision.Obstacle.CompareTag("Crashable")) return;
+
+        LoseLife();
     }
 
     void LoseLife()
@@ -113,11 +121,8 @@ public class CarHealth : MonoBehaviour
     {
         IsDead = true;
 
-        // Without this the car kept driving (and scoring) behind the game-over screen.
-        if (carController != null) carController.enabled = false;
-
-        // The controller also provided all of the drag and the car rolls freely on its wheel colliders: slow the wreck down.
-        if (TryGetComponent(out Rigidbody body)) body.linearDamping = wreckDamping;
+        // The controller stays enabled: it also holds the car above the road while it rolls to a stop.
+        if (carController != null) carController.SetEngine(false);
 
         if (gameOverScreen != null) gameOverScreen.SetActive(true);
         if (livesText != null) livesText.gameObject.SetActive(false);
