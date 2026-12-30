@@ -7,6 +7,12 @@ public class AudioManager : MonoBehaviour
 
     public AudioClip homeMusic;
     public AudioClip gameMusic;
+
+    [Tooltip("Scene that plays Home Music.")]
+    public string homeSceneName = "MainMenu";
+    [Tooltip("Scene that plays Game Music.")]
+    public string gameSceneName = "Demo";
+
     private AudioSource audioSource;
 
     private string lastSceneName = "";
@@ -17,7 +23,7 @@ public class AudioManager : MonoBehaviour
         {
             instance = this;
             DontDestroyOnLoad(gameObject);
-            audioSource = gameObject.AddComponent<AudioSource>();
+            if (!TryGetComponent(out audioSource)) audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.loop = true;
             audioSource.playOnAwake = false;
             audioSource.volume = 1.0f;
@@ -27,6 +33,14 @@ public class AudioManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+    }
+
+    void OnDestroy()
+    {
+        if (instance != this) return;
+
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        instance = null;
     }
 
     void Start()
@@ -46,13 +60,13 @@ public class AudioManager : MonoBehaviour
 
         AudioClip clipToPlay = null;
 
-        if (sceneName == "HomeScene")
+        if (sceneName == homeSceneName)
             clipToPlay = homeMusic;
-        else if (sceneName == "GameScene")
+        else if (sceneName == gameSceneName)
             clipToPlay = gameMusic;
 
 
-        if (clipToPlay != null && (audioSource.clip != clipToPlay || sceneName == lastSceneName))
+        if (clipToPlay != null && (audioSource.clip != clipToPlay || !audioSource.isPlaying || sceneName == lastSceneName))
         {
             audioSource.clip = clipToPlay;
             audioSource.Stop();

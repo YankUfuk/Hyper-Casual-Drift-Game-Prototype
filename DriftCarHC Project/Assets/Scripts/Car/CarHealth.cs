@@ -1,9 +1,13 @@
 using System.Collections;
-using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>
+/// Single owner of the player's lives, crash invincibility and the game-over flow.
+/// There must be exactly one per car: it is added in the scene, where the UI references exist.
+/// </summary>
+[DisallowMultipleComponent]
 public class CarHealth : MonoBehaviour
 {
     public int maxLives = 3;
@@ -11,14 +15,42 @@ public class CarHealth : MonoBehaviour
     private bool isInvincible = false;
     public float invincibilityTime = 5f;
 
+    [Tooltip("Seconds without touching the road before the run ends. The terrain lies below the road, so a car " +
+             "that leaves it cannot drive back. 0 disables the check.")]
+    public float offRoadGameOverDelay = 2f;
+
+    [Tooltip("Rigidbody damping applied once the run is over.")]
+    public float wreckDamping = 2f;
+
     public GameObject gameOverScreen;
     public TextMeshProUGUI livesText;
 
+    private CarController carController;
+    private float offRoadTime;
+
+    public bool IsDead { get; private set; }
+
+    private void Awake()
+    {
+        carController = GetComponent<CarController>();
+    }
+
     private void Start()
     {
+        if (gameOverScreen == null || livesText == null)
+            Debug.LogError($"{nameof(CarHealth)} on '{name}' is missing its UI references; assign them in the scene.", this);
+
         currentLives = maxLives;
         UpdateLivesUI();
-        gameOverScreen.SetActive(false);
+        if (gameOverScreen != null) gameOverScreen.SetActive(false);
+    }
+
+    private void FixedUpdate()
+    {
+        if (IsDead || offRoadGameOverDelay <= 0f || carController == null) return;
+
+        offRoadTime = carController.WheelsGrounded() ? 0f : offRoadTime + Time.fixedDeltaTime;
+        if (offRoadTime >= offRoadGameOverDelay) Die();
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -31,8 +63,7 @@ public class CarHealth : MonoBehaviour
 
     void LoseLife()
     {
-        if (currentLives <= 0)
-            return;
+        if (IsDead) return;
 
         currentLives--;
         UpdateLivesUI();
@@ -54,18 +85,19 @@ public class CarHealth : MonoBehaviour
         float elapsed = 0f;
         float blinkRate = 0.2f;
         Renderer[] renderers = GetComponentsInChildren<Renderer>();
+        WaitForSeconds blinkWait = new WaitForSeconds(blinkRate);
 
         while (elapsed < invincibilityTime)
         {
             foreach (Renderer r in renderers)
                 r.enabled = false;
 
-            yield return new WaitForSeconds(blinkRate);
+            yield return blinkWait;
 
             foreach (Renderer r in renderers)
                 r.enabled = true;
 
-            yield return new WaitForSeconds(blinkRate);
+            yield return blinkWait;
             elapsed += blinkRate * 2;
         }
 
@@ -74,29 +106,21 @@ public class CarHealth : MonoBehaviour
 
     void UpdateLivesUI()
     {
-        livesText.text = "Lives: " + currentLives;
+        if (livesText != null) livesText.text = "Lives: " + currentLives;
     }
 
     void Die()
     {
+        IsDead = true;
 
-        gameOverScreen.SetActive(true);
+        // Without this the car kept driving (and scoring) behind the game-over screen.
+        if (carController != null) carController.enabled = false;
 
+        // The controller also provided all of the drag and the car rolls freely on its wheel colliders: slow the wreck down.
+        if (TryGetComponent(out Rigidbody body)) body.linearDamping = wreckDamping;
 
-        livesText.gameObject.SetActive(false);
-
-        /*
-                CarController controller = GetComponentInChildren<CarController>();
-                if (controller != null) controller.enabled = false;
-
-                Rigidbody rb = GetComponent<Rigidbody>();
-                if (rb != null)
-                {
-                    rb.velocity = Vector3.zero;
-                    rb.angularVelocity = Vector3.zero;
-                    rb.isKinematic = true;
-                }
-        */
+        if (gameOverScreen != null) gameOverScreen.SetActive(true);
+        if (livesText != null) livesText.gameObject.SetActive(false);
     }
 
     public void RestartGame()

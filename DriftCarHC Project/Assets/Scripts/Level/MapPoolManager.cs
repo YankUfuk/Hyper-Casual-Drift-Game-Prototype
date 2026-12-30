@@ -3,7 +3,10 @@ using UnityEngine;
 
 public class MapPoolManager : MonoBehaviour
 {
+    [Tooltip("Chunk prefab assets. Do not use scene objects: Dreamteck's BoxColliderGenerator leaks extra road " +
+             "colliders into them every time the scene is serialized, and every clone inherits those.")]
     [SerializeField] private TrackChunk[] chunkPrefabs;
+    [Tooltip("The generator never uses more than its Max Active Chunks, so anything above that only costs memory and load time.")]
     [SerializeField] private int poolSize = 10;
 
     private readonly List<TrackChunk> pooled = new List<TrackChunk>();

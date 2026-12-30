@@ -10,7 +10,6 @@ public class CameraMovement : MonoBehaviour
 
     [Header("Movement Settings")]
     public float moveDuration = 1.5f;
-    private bool isMoving = false;
     private Vector3 startPos;
     private Quaternion startRot;
     private Vector3 endPos;
@@ -77,7 +76,6 @@ public class CameraMovement : MonoBehaviour
 
     private System.Collections.IEnumerator MoveCamera(Transform destination)
     {
-        isMoving = true;
         timeElapsed = 0f;
         startPos = transform.position;
         startRot = transform.rotation;
@@ -96,6 +94,5 @@ public class CameraMovement : MonoBehaviour
         // Ensure final position and rotation
         transform.position = endPos;
         transform.rotation = endRot;
-        isMoving = false;
     }
 }

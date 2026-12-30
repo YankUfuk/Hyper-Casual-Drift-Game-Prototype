@@ -557,6 +557,11 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -578,9 +583,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &7880588947487685865
 MeshFilter:
@@ -1083,97 +1090,7 @@ MonoBehaviour:
   _boxSize: {x: 15.62, y: 0.1}
   _debugDraw: 0
   _debugDrawColor: {r: 1, g: 1, b: 1, a: 1}
-  _colliders:
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
-  - transform: {fileID: 0}
-    collider: {fileID: 0}
+  _colliders: []
 --- !u!114 &4029313382575739849
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1189,3 +1106,5 @@ MonoBehaviour:
   StartSocket: {fileID: 1446087518706693598}
   EndSocket: {fileID: 1598656541485597200}
   endTrigger: {fileID: 6876461803166975018}
+  backBlocker: {fileID: 0}
+  BackBlockerSocket: {fileID: 0}

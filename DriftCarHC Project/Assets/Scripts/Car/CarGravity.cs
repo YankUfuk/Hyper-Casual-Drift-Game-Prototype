@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Car
 {
     [RequireComponent(typeof(CarController))]
-    public class Car_Gravity : MonoBehaviour
+    public class CarGravity : MonoBehaviour
     {
         public float acceleration = 9.8f;
         public Vector3 direction = Vector3.down;

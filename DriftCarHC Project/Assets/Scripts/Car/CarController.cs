@@ -39,11 +39,15 @@ public class CarController : MonoBehaviour
 
     #region UnityFunctions
 
-    void Start()
+    void Awake()
     {
-        // Set the frame rate to match the phone's refresh rate
-        Application.targetFrameRate = 120;
         _rb = GetComponent<Rigidbody>();
+    }
+
+    // Disabled on game over: nothing updates the drift effects any more, so switch them off here.
+    void OnDisable()
+    {
+        SetDriftEffects(false);
     }
     
     void Update()
@@ -53,9 +57,8 @@ public class CarController : MonoBehaviour
         wheelAngle = Mathf.Min(Mathf.Max(-maxVisualSteeringAngle, wheelAngle), maxVisualSteeringAngle);
         PointDriveWheelsAt(wheelAngle);
         
-        // Enable/Disable trails based on drift
-        HandleDriftEffects();
-        HandleDriftSmoke();
+        // Enable/Disable trails and smoke based on drift
+        SetDriftEffects(IsDrifting());
     }
     
     void FixedUpdate()
@@ -146,7 +149,9 @@ public class CarController : MonoBehaviour
 
     public bool WheelsGrounded()
     {
-        return Physics.OverlapBox(groundTrigger.position, groundTrigger.localScale / 2, Quaternion.identity, wheelCollidables).Length > 0;
+        // CheckBox instead of OverlapBox: this runs several times per frame and must not allocate.
+        // Triggers are ignored because the chunk spawn trigger shares the Road layer and is not ground.
+        return Physics.CheckBox(groundTrigger.position, groundTrigger.localScale / 2, Quaternion.identity, wheelCollidables, QueryTriggerInteraction.Ignore);
     }
 
     float GetSteeringAngularAcceleration()
@@ -178,20 +183,17 @@ public class CarController : MonoBehaviour
 
     #region VFXFunctions
 
-    private void HandleDriftEffects()
+    private void SetDriftEffects(bool drifting)
     {
-        bool drifting = IsDrifting();
         foreach (TrailRenderer trail in tireTrails)
         {
-            trail.emitting = drifting;
+            if (trail != null) trail.emitting = drifting;
         }
-    }
-    
-    private void HandleDriftSmoke()
-    {
-        bool drifting = IsDrifting();
+
         foreach (ParticleSystem smoke in tireSmoke)
         {
+            if (smoke == null) continue;
+
             if (drifting)
             {
                 if (!smoke.isPlaying)

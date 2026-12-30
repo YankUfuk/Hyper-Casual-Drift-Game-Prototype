@@ -6,6 +6,7 @@ public class BlinkingEffect : MonoBehaviour
     public Image targetImage;
     public float blinkInterval = 0.5f;
     private bool isBlinking = false;
+    private Coroutine blinkRoutine;
 
     private void Start()
     {
@@ -17,7 +18,7 @@ public class BlinkingEffect : MonoBehaviour
         if (!isBlinking)
         {
             isBlinking = true;
-            StartCoroutine(Blink());
+            blinkRoutine = StartCoroutine(Blink());
         }
     }
 
@@ -27,7 +28,7 @@ public class BlinkingEffect : MonoBehaviour
         {
             isBlinking = false;
             targetImage.enabled = false; // Ensure the image is off when stopping
-            StopCoroutine(Blink());
+            StopCoroutine(blinkRoutine);
         }
     }
 
